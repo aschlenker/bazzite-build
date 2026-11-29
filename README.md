@@ -80,6 +80,15 @@ sudo bootc switch ghcr.io/aschlenker/bazzite-gnome-nvidia-open:latest
 
 Run these scripts after the installation to enable the corresponding features. A reboot is usually required for changes to take effect.
 
+### Git
+
+```bash
+git config --global --unset-all credential.helper
+git config --global --add credential.helper "cache --timeout 21600" # six hours
+git config --global --add credential.helper /usr/libexec/git-core/git-credential-libsecret
+git config --global --add credential.helper oauth
+```
+
 ### Docker
 
 > [!CAUTION]

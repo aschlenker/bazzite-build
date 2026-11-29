@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -ueox pipefail
+set -xeuo pipefail
 
 echo "==> Install Fedora packages"
 
@@ -52,9 +52,13 @@ dnf --setopt=install_weak_deps=False install -y "${rocm_pkgs[@]}"
 
 echo "==> Install VSCode"
 
-dnf config-manager addrepo --set=baseurl="https://packages.microsoft.com/yumrepos/vscode" --id="vscode"
+dnf config-manager addrepo \
+	--set=baseurl="https://packages.microsoft.com/yumrepos/vscode" \
+	--set=gpgcheck=1 \
+	--set=gpgkey="https://packages.microsoft.com/keys/microsoft.asc" \
+	--id="vscode"
 dnf config-manager setopt vscode.enabled=0
-dnf install --nogpgcheck --enable-repo="vscode" -y code
+dnf install -y --enable-repo="vscode" code
 
 echo "==> Install Docker"
 
@@ -71,14 +75,6 @@ dnf config-manager setopt docker-ce-stable.enabled=0
 dnf install -y --enable-repo="docker-ce-stable" "${docker_pkgs[@]}"
 systemctl enable docker.socket
 
-# Load iptable_nat module for docker-in-docker.
-# See:
-#   - https://github.com/ublue-os/bluefin/issues/2365
-#   - https://github.com/devcontainers/features/issues/1235
-mkdir -p /etc/modules-load.d && cat >>/etc/modules-load.d/ip_tables.conf <<EOF
-iptable_nat
-EOF
-
 echo "==> Install Faugus Launcher"
 
 dnf -y copr enable faugus/faugus-launcher
@@ -92,24 +88,26 @@ systemctl mask --global ntfs-nag.service
 
 echo "==> Disable ujust setup-virtualization"
 
-sed -i '/import "\/usr\/share\/ublue-os\/just\/84-bazzite-virt.just"/d' /usr/share/ublue-os/justfile
+justfile=/usr/share/ublue-os/justfile
+grep -q '84-bazzite-virt.just' "${justfile}"
+sed -i '\|84-bazzite-virt.just|d' "${justfile}"
 
 echo "==> Fix /opt"
 
-for dir in /var/opt/*/; do
+mkdir -p /usr/lib/opt
+for dir in /var/opt/*; do
 	[[ -d "${dir}" ]] || continue
-	dirname=$(basename "${dir}")
-	mv "${dir}" "/usr/lib/opt/${dirname}"
-	echo "L+ /var/opt/${dirname} - - - - /usr/lib/opt/${dirname}" >>/usr/lib/tmpfiles.d/opt-fix.conf
+	name=$(basename "${dir}")
+	mv -T "${dir}" "/usr/lib/opt/${name}"
+	echo "L+ /var/opt/${name} - - - - /usr/lib/opt/${name}" >>/usr/lib/tmpfiles.d/opt-fix.conf
 done
 
 echo "==> Cleanup"
 
 dnf clean all
 
-rm -rf /tmp/*
-
-# shellcheck disable=SC2114
-rm -rf /var
+find /tmp -mindepth 1 -delete || true
+find /var/* -maxdepth 0 -type d \! -name cache -exec rm -fr {} \;
+rm -f /var/log/dnf5.log || true
 mkdir -p /var/tmp
 chmod -R 1777 /var/tmp

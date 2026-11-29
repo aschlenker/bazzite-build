@@ -13,10 +13,13 @@
 		"dosbox",
 		"Faugus",
 		"firejail",
+		"gpgcheck",
+		"gpgkey",
 		"guestfs",
 		"iptable",
 		"kbuildsycoca",
 		"kvmfr",
+		"libdnf",
 		"libsecret",
 		"localca",
 		"mokutil",
@@ -31,13 +34,14 @@
 		"shellcheck",
 		"shfmt",
 		"swtpm",
+		"sysimage",
 		"sysprof",
 		"tmpfiles",
 		"ublue",
-		"ueox",
 		"ujust",
 		"usermod",
 		"virt",
-		"virtio"
+		"virtio",
+		"xeuo"
 	]
 }

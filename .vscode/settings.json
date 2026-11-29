@@ -19,6 +19,7 @@
 		"iptable",
 		"kbuildsycoca",
 		"kvmfr",
+		"libdnf",
 		"libsecret",
 		"localca",
 		"mokutil",
@@ -33,13 +34,14 @@
 		"shellcheck",
 		"shfmt",
 		"swtpm",
+		"sysimage",
 		"sysprof",
 		"tmpfiles",
 		"ublue",
-		"xeuo",
 		"ujust",
 		"usermod",
 		"virt",
-		"virtio"
+		"virtio",
+		"xeuo"
 	]
 }

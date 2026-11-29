@@ -11,9 +11,10 @@ fedora_pkgs=(
 	firejail
 	flatpak-builder
 	git-credential-libsecret
+	git-credential-oauth
 	sysprof
 )
-dnf install -y "${fedora_pkgs[@]}"
+dnf --setopt=install_weak_deps=False install -y "${fedora_pkgs[@]}"
 
 echo "==> Install virt-manager"
 

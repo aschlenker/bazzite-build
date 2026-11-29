@@ -26,6 +26,7 @@ Added Fedora packages:
 - firejail
 - flatpak-builder
 - git-credential-libsecret
+- git-credential-oauth
 - sysprof
 - virt-manager
 - rocm
